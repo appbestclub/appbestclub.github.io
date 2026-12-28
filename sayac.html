@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>BestClub hareket sayacı</title>
+<!-- BestClub uygulamasının içinde açılır. Kamera görüntüsü telefonda işlenir; kaydedilmez ve hiçbir yere gönderilmez.
+     connect-src yalnızca hareket tanıma dosyalarının indirildiği iki adrese izin verir: kütüphanenin kullanım ölçümü göndermesi de engellenir. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob: https://cdn.jsdelivr.net; worker-src blob:; connect-src https://cdn.jsdelivr.net https://storage.googleapis.com; style-src 'unsafe-inline'; img-src data: blob:; media-src blob: mediastream:">
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;background:#0B1530;color:#fff;font-family:system-ui,-apple-system,Roboto,sans-serif;overflow:hidden}
+  #box{position:fixed;inset:0;display:grid;place-items:center}
+  video,canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .mirror video,.mirror canvas{transform:scaleX(-1)}
+  #num{position:absolute;top:max(16px,env(safe-area-inset-top));left:0;right:0;text-align:center;font-weight:900;font-size:min(34vw,24vh);line-height:1;text-shadow:0 4px 24px rgba(0,0,0,.55);font-variant-numeric:tabular-nums}
+  #num small{font-size:.32em;font-weight:800;opacity:.85}
+  #num.hit{animation:hit .3s}
+  @keyframes hit{40%{transform:scale(1.16);color:#4ADE80}}
+  #msg{position:absolute;left:14px;right:14px;bottom:18px;text-align:center;font-size:18px;font-weight:700;line-height:1.35}
+  #msg span{display:inline-block;background:rgba(11,21,48,.78);border-radius:14px;padding:10px 16px;max-width:100%}
+  #msg.good span{background:rgba(21,128,61,.88)}
+  #wait{position:absolute;inset:0;display:grid;place-items:center;padding:28px;text-align:center;font-size:18px;line-height:1.5;background:#0B1530}
+  #wait[hidden]{display:none}
+  .spin{width:46px;height:46px;border-radius:50%;border:5px solid rgba(255,255,255,.2);border-top-color:#fff;margin:0 auto 18px;animation:s 1s linear infinite}
+  @keyframes s{to{transform:rotate(1turn)}}
+  @media (prefers-reduced-motion:reduce){#num.hit{animation:none}.spin{animation-duration:3s}}
+</style>
+</head>
+<body>
+<div id="box"><video id="v" playsinline muted autoplay></video><canvas id="c"></canvas><div id="num"></div><div id="msg" role="status"></div><div id="wait"><div><div class="spin"></div><div id="wt"></div></div></div></div>
+<script>
+// Uygulama, metinleri ve ayarları adresin # kısmında gönderir (sunucuya gitmez): { ex, half, knee, target, front, t: {...} }
+try { window.BC = window.BC || JSON.parse(decodeURIComponent(location.hash.slice(1))); } catch (e) { window.BC = {}; }
+window.bcSend = function (o) { try { if (window.ReactNativeWebView) window.ReactNativeWebView.postMessage(JSON.stringify(o)); } catch (e) { /* uygulama dışında açıldı */ } (window.__sent = window.__sent || []).push(o); };
+window.addEventListener('error', function (e) { bcSend({ type: 'error', code: 'script', text: String(e.message || '').slice(0, 200) }); });
+</script>
+<script type="module">
+/* SAYAC-BASLA */
+// 33 nokta (MediaPipe Pose): omuz 11/12, dirsek 13/14, bilek 15/16, kalça 23/24, diz 25/26, ayak bileği 27/28
+const SIDES = [{ s: 11, e: 13, w: 15, h: 23, k: 25, a: 27 }, { s: 12, e: 14, w: 16, h: 24, k: 26, a: 28 }];
+const deg = (r) => (r * 180) / Math.PI;
+export function angle(a, b, c) {
+  const u = [a.x - b.x, a.y - b.y, a.z - b.z];
+  const v = [c.x - b.x, c.y - b.y, c.z - b.z];
+  const n = Math.hypot(...u) * Math.hypot(...v);
+  return n ? deg(Math.acos(Math.max(-1, Math.min(1, (u[0] * v[0] + u[1] * v[1] + u[2] * v[2]) / n)))) : 180;
+}
+// need: görünmesi gereken noktalar. Ölçülen açı başlangıçta büyük, hareketin öbür ucunda küçüktür (mekikte gövde açısı eksiyle alınır).
+// top: başlangıç duruşu, floor: kolu ya da dizi tam açılmayan kişide kabul edilen en düşük başlangıç, slack: kişinin kendi başlangıcından izin verilen sapma,
+// far: hareketin öbür ucu, near: yarım hareket (ipucu için), gap: iki tekrar arasındaki en kısa süre (ms)
+export const MOVES = {
+  pushup: { need: ['s', 'e', 'w', 'h', 'k'], top: 150, floor: 132, slack: 14, far: 100, near: 122, gap: 650 },
+  squat: { need: ['s', 'h', 'k', 'a'], top: 156, floor: 138, slack: 14, far: 108, near: 132, gap: 800 },
+  situp: { need: ['s', 'h', 'k'], top: -27, floor: -38, slack: 9, far: -55, near: -42, gap: 800 },
+  plank: { need: ['s', 'e', 'h', 'k'] },
+};
+
+// opts: { ex, half (yarım mekik), knee (diz üstü plank) }. push(nokta listesi, dünya koordinatları, en/boy oranı, zaman) -> { n, sec, best, ok, hint }
+export class Counter {
+  constructor({ ex = 'pushup', half = false, knee = false } = {}) {
+    this.knee = knee;
+    this.ex = MOVES[ex] ? ex : 'pushup';
+    this.m = { ...MOVES[this.ex], ...(this.ex === 'situp' && half ? { top: -17, floor: -22, slack: 6, far: -30, near: -23 } : {}) };
+    this.reset();
+  }
+  reset() {
+    Object.assign(this, { n: 0, sec: 0, best: 0, phase: 'wait', f: {}, last: 0, lastRep: -1e9, low: 0, bad: 0, armedAt: 0, ref: null, still: null, hint: '', hintAt: 0 });
+  }
+  smooth(k, v, dt) {
+    const a = 1 - Math.exp(-dt / 90);
+    this.f[k] = this.f[k] === undefined ? v : this.f[k] + (v - this.f[k]) * a;
+    return this.f[k];
+  }
+  say(hint, t) {
+    if (hint !== this.hint && (t - this.hintAt > 700 || !this.hint)) { this.hint = hint; this.hintAt = t; }
+  }
+  out(ok) { return { n: this.n, sec: this.sec, best: this.best, ok, hint: this.hint }; }
+
+  push(img, world, ratio, t) {
+    const dt = this.last ? Math.min(250, t - this.last) : 33;
+    this.last = t;
+    const m = this.m;
+    if (!img || !img.length) return this.miss(t, dt);
+    // Kameraya dönük olan (daha iyi görünen) taraf
+    const score = (S) => Math.min(...m.need.map((k) => img[S[k]].visibility ?? 1));
+    const S = score(SIDES[0]) >= score(SIDES[1]) ? SIDES[0] : SIDES[1];
+    if (score(S) < 0.45) return this.miss(t, dt);
+    const I = (k) => ({ x: img[S[k]].x * ratio, y: img[S[k]].y });
+    const W = (k) => world[S[k]];
+    // Gövdenin yere göre eğimi: 0 yatay, 90 dik
+    const s = I('s');
+    const h = I('h');
+    const lean = this.smooth('lean', deg(Math.atan2(Math.abs(s.y - h.y), Math.abs(s.x - h.x))), dt);
+    if (this.ex === 'plank') return this.plank(img, S, I, W, lean, t, dt);
+    let v;
+    let pose = true;
+    if (this.ex === 'pushup') {
+      v = this.smooth('v', angle(W('s'), W('e'), W('w')), dt);
+      const body = this.smooth('body', angle(W('s'), W('h'), W('k')), dt);
+      if (lean > 48) { pose = false; this.say('floor', t); } else if (body < 128) { pose = false; this.say('straight', t); }
+    } else if (this.ex === 'squat') {
+      v = this.smooth('v', angle(W('h'), W('k'), W('a')), dt);
+      if (lean < 32) { pose = false; this.say('stand', t); }
+    } else v = -lean;
+    if (!pose) {
+      this.bad += dt;
+      if (this.bad > 900) this.phase = 'wait';
+      return this.out(false);
+    }
+    this.bad = 0;
+    if (this.phase === 'wait') {
+      // Başlangıç duruşunda kısa süre durunca hazırdır; kişinin kendi açısı ölçü alınır
+      if (v < m.floor || (this.still !== null && Math.abs(v - this.still) > 9)) { this.armedAt = 0; this.still = v < m.floor ? null : v; this.say(this.ex === 'situp' ? 'lie' : 'ready', t); return this.out(false); }
+      if (!this.armedAt) { this.armedAt = t; this.still = v; }
+      if (t - this.armedAt < 400) return this.out(false);
+      this.phase = 'start';
+      this.ref = v;
+      this.low = 0;
+      this.say('go', t);
+      return this.out(true);
+    }
+    this.ref = Math.max(this.ref, v);
+    const start = v > Math.min(m.top, this.ref - m.slack);
+    if (this.phase === 'start') {
+      if (v < m.near) this.low = 1;
+      if (v < m.far && t - this.lastRep > m.gap) {
+        this.phase = 'far';
+        this.say('back', t);
+        // Mekikte tekrar, doğrulunca sayılır; şınav ve squatta başlangıca dönünce
+        if (this.ex === 'situp') this.rep(t);
+      } else if (this.low && start) { this.low = 0; this.say(this.ex === 'situp' ? 'higher' : 'deeper', t); }
+      return this.out(true);
+    }
+    if (start) {
+      this.phase = 'start';
+      this.low = 0;
+      if (this.ex !== 'situp') this.rep(t);
+      this.say('go', t);
+    }
+    return this.out(true);
+  }
+  rep(t) { this.n += 1; this.lastRep = t; this.hint = ''; }
+  miss(t, dt) {
+    this.bad += dt;
+    if (this.bad > 1200) {
+      this.phase = 'wait';
+      this.still = null;
+      this.f = {};
+      if (this.ex === 'plank') this.sec = 0;
+    }
+    if (this.bad > 500) this.say('see', t);
+    return this.out(false);
+  }
+  plank(img, S, I, W, lean, t, dt) {
+    const foot = !this.knee && (img[S.a].visibility ?? 1) > 0.45 ? 'a' : 'k';
+    const line = this.smooth('line', angle(W('s'), W('h'), W(foot)), dt);
+    const s = I('s');
+    const f = I(foot);
+    const h = I('h');
+    // Kalça, omuz-ayak çizgisinin üstünde mi altında mı (görüntüde y aşağı doğru artar)
+    const at = s.y + ((h.x - s.x) / (f.x - s.x || 1e-6)) * (f.y - s.y);
+    let bad = '';
+    if (lean > 38 || I('e').y < s.y) bad = 'floor';
+    else if (line < 152) bad = h.y < at ? 'hipdown' : 'hipup';
+    if (!bad) {
+      this.bad = 0;
+      this.armedAt = this.armedAt || t;
+      if (t - this.armedAt < 400) return this.out(false);
+      this.sec += dt / 1000;
+      this.best = Math.max(this.best, this.sec);
+      this.say('hold', t);
+      return this.out(true);
+    }
+    this.bad += dt;
+    if (this.bad > 700) { this.armedAt = 0; this.say(bad, t); }
+    if (this.bad > 3000) this.sec = 0;
+    return this.out(false);
+  }
+}
+/* SAYAC-BITIR */
+
+const BC = window.BC;
+const T = BC.t || {};
+const $ = (id) => document.getElementById(id);
+const v = $('v');
+const c = $('c');
+const g = c.getContext('2d');
+const send = window.bcSend;
+const LIB = ['https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3', 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision'];
+const MODEL = 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task';
+const BONES = [[11, 13], [13, 15], [12, 14], [14, 16], [11, 12], [11, 23], [12, 24], [23, 24], [23, 25], [25, 27], [24, 26], [26, 28]];
+const counter = new Counter({ ex: BC.ex, half: BC.half, knee: BC.knee });
+const plank = counter.ex === 'plank';
+let front = BC.front !== false;
+let stream = null;
+let lm = null;
+let shown = null;
+let stopped = false;
+
+const wait = (text) => { $('wait').hidden = !text; if (text) $('wt').textContent = text; };
+const fail = (code, text) => { wait(''); $('wait').hidden = false; document.querySelector('.spin').style.display = 'none'; $('wt').textContent = T[code] || T.error || code; send({ type: 'error', code, text: String(text || '').slice(0, 200) }); };
+
+let audio = null;
+function beep(f) {
+  try {
+    audio = audio || new AudioContext();
+    if (audio.state === 'suspended') audio.resume();
+    const o = audio.createOscillator();
+    const a = audio.createGain();
+    o.frequency.value = f;
+    a.gain.setValueAtTime(0.2, audio.currentTime);
+    a.gain.exponentialRampToValueAtTime(0.0001, audio.currentTime + 0.22);
+    o.connect(a).connect(audio.destination);
+    o.start();
+    o.stop(audio.currentTime + 0.24);
+  } catch (e) { /* ses yoksa sessiz devam eder */ }
+}
+
+function show(r) {
+  const n = plank ? Math.floor(r.sec) : r.n;
+  if (n !== shown) {
+    shown = n;
+    $('num').innerHTML = `${n}${BC.target ? `<small> / ${Number(BC.target)}</small>` : ''}${plank ? `<small> ${T.sec || 'sn'}</small>` : ''}`;
+    if (n && (!plank || n % 10 === 0 || n === BC.target)) {
+      $('num').classList.remove('hit');
+      void $('num').offsetWidth;
+      $('num').classList.add('hit');
+      beep(n === BC.target ? 1200 : 880);
+    }
+    send({ type: 'count', n, best: Math.floor(r.best) });
+  }
+  const m = $('msg');
+  const text = T[r.hint] || '';
+  if (m.dataset.t !== text) { m.dataset.t = text; m.textContent = ''; if (text) { const s = document.createElement('span'); s.textContent = text; m.appendChild(s); } }
+  m.className = r.ok ? 'good' : '';
+}
+
+function draw(p) {
+  if (c.width !== v.videoWidth || c.height !== v.videoHeight) { c.width = v.videoWidth; c.height = v.videoHeight; }
+  g.clearRect(0, 0, c.width, c.height);
+  if (!p) return;
+  const vis = (i) => (p[i].visibility ?? 1) > 0.45;
+  g.lineWidth = Math.max(4, c.width / 110);
+  g.lineCap = 'round';
+  g.strokeStyle = 'rgba(74,222,128,.9)';
+  g.beginPath();
+  BONES.forEach(([a, b]) => { if (vis(a) && vis(b)) { g.moveTo(p[a].x * c.width, p[a].y * c.height); g.lineTo(p[b].x * c.width, p[b].y * c.height); } });
+  g.stroke();
+}
+
+async function openCamera() {
+  if (stream) stream.getTracks().forEach((x) => x.stop());
+  stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: front ? 'user' : 'environment', width: { ideal: 640 }, height: { ideal: 480 } } });
+  v.srcObject = stream;
+  await v.play();
+  $('box').classList.toggle('mirror', front);
+}
+
+async function loadModel() {
+  let last = null;
+  for (const base of LIB) {
+    try {
+      const { FilesetResolver, PoseLandmarker } = await import(`${base}/vision_bundle.mjs`);
+      const files = await FilesetResolver.forVisionTasks(`${base}/wasm`);
+      const make = (delegate) => PoseLandmarker.createFromOptions(files, { baseOptions: { modelAssetPath: MODEL, delegate }, runningMode: 'VIDEO', numPoses: 1 });
+      try { return await make('GPU'); } catch (e) { return await make('CPU'); }
+    } catch (e) { last = e; }
+  }
+  throw last;
+}
+
+let prev = -1;
+let slow = 0;
+function loop() {
+  if (stopped) return;
+  if (!document.hidden && v.readyState >= 2 && v.currentTime !== prev) {
+    prev = v.currentTime;
+    const t = performance.now();
+    let r = null;
+    try { r = lm.detectForVideo(v, t); } catch (e) { slow += 1; if (slow > 30) { stopped = true; fail('error', e.message); return; } }
+    if (r) {
+      slow = 0;
+      const p = r.landmarks && r.landmarks[0];
+      draw(p);
+      show(counter.push(p, r.worldLandmarks && r.worldLandmarks[0], v.videoWidth / v.videoHeight, t));
+    }
+  }
+  requestAnimationFrame(loop);
+}
+
+// Uygulamanın düğmeleri
+window.bcCmd = async (cmd) => {
+  if (cmd === 'reset') { counter.reset(); shown = null; show(counter.out(false)); }
+  if (cmd === 'flip') { front = !front; try { await openCamera(); } catch (e) { front = !front; await openCamera().catch((x) => fail('camera', x.message)); } }
+  if (cmd === 'stop') { stopped = true; if (stream) stream.getTracks().forEach((x) => x.stop()); }
+};
+
+(async () => {
+  wait(T.camOpen || '…');
+  try { await openCamera(); } catch (e) { return fail('camera', `${e.name} ${e.message}`); }
+  wait(T.loading || '…');
+  try { lm = await loadModel(); } catch (e) { return fail('load', e && e.message); }
+  wait('');
+  show(counter.out(false));
+  send({ type: 'ready' });
+  loop();
+  return undefined;
+})();
+</script>
+</body>
+</html>
