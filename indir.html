@@ -13,6 +13,8 @@
   a.btn { display: block; background: #2457F5; color: #fff; text-decoration: none; font-weight: 700; font-size: 17px; border-radius: 14px; padding: 15px 18px; margin: 10px 0; }
   .soon { background: #EEF2F7; border-radius: 14px; padding: 13px 16px; margin: 10px 0; color: #334155; }
   .qr { margin-top: 18px; } .qr svg { width: 168px; height: 168px; } .qr p, footer { color: #64748B; font-size: 14px; margin: 8px 0 0; } footer { margin-top: 22px; } footer a { color: #2457F5; }
+  .club { background: #EEF3FF; border-radius: 16px; padding: 16px; margin: 0 0 14px; } .club b { display: block; font-size: 20px; line-height: 1.25; overflow-wrap: anywhere; } .club span { color: #475569; font-size: 14px; }
+  a.btn.alt { background: #fff; color: #2457F5; border: 2px solid #C7D5FF; } ol { text-align: left; margin: 14px 0 0; padding-left: 22px; color: #334155; font-size: 15px; } li { margin: 6px 0; }
   [hidden] { display: none !important; }
 </style>
 </head>
@@ -20,6 +22,15 @@
 <main>
   <h1>BestClub</h1>
   <p class="sub" data-tr="Spor kulüpleri için aidat, yoklama ve sporcu gelişimi" data-en="Fees, attendance and athlete progress for sports clubs"></p>
+  <div id="join" hidden>
+    <div class="club"><span data-tr="Katılacağınız kulüp" data-en="You are joining"></span><b id="club"></b></div>
+    <a class="btn" id="open" href="#" data-tr="Uygulamada aç ve katıl" data-en="Open in the app and join"></a>
+    <ol>
+      <li data-tr="Uygulama yoksa önce aşağıdan indirin ve hesabınızı açın." data-en="If you do not have the app, download it below and create your account."></li>
+      <li data-tr="Sonra karekodu yeniden okutun ya da bu sayfaya dönüp üstteki düğmeye dokunun." data-en="Then scan the QR code again, or come back to this page and tap the button above."></li>
+      <li data-tr="Çocuğunuzu ya da kendinizi ekleyin; antrenör onaylayınca her şey açılır." data-en="Add your child or yourself; everything opens once the coach approves."></li>
+    </ol>
+  </div>
   <a class="btn" id="android" href="https://play.google.com/store/apps/details?id=com.bestspor.bestclub" data-tr="Google Play’den indir (Android)" data-en="Get it on Google Play (Android)"></a>
   <a class="btn" id="ios" href="#" data-tr="App Store’dan indir (iPhone)" data-en="Download on the App Store (iPhone)" hidden></a>
   <p class="soon" id="soon" data-tr="iPhone sürümü hazırlanıyor." data-en="The iPhone version is on its way."></p>
@@ -39,7 +50,18 @@
   function show(id, on) { document.getElementById(id).hidden = !on; }
   show('android', !isIOS); show('ios', !!IOS && !isAndroid); show('soon', !IOS && !isAndroid); show('qr', !isIOS && !isAndroid);
   if (!tr) document.getElementById('faq').href = 'faq.html';
-  var to = isAndroid ? ANDROID : isIOS ? IOS : '';
+  // Kulübe katılma karekodu: indir.html?k=<kulüp>&n=<ad>. Kimlik yalnızca harf, rakam, - ve _ içerebilir; ad yalnızca yazı olarak gösterilir.
+  var q = new URLSearchParams(location.search), club = q.get('k') || '', name = (q.get('n') || '').slice(0, 60);
+  var joining = /^[A-Za-z0-9_-]{2,60}$/.test(club);
+  if (joining) {
+    show('join', true);
+    document.getElementById('club').textContent = name || 'BestClub';
+    document.getElementById('open').href = isAndroid ? 'intent://join?k=' + club + '#Intent;scheme=bestclub;package=com.bestspor.bestclub;S.browser_fallback_url=' + encodeURIComponent(ANDROID) + ';end' : 'bestclub://join?k=' + club;
+    if (!isAndroid && !isIOS) document.getElementById('open').hidden = true;
+    document.getElementById('android').className = document.getElementById('ios').className = 'btn alt';
+    document.getElementById('qr').hidden = true;
+  }
+  var to = joining ? '' : isAndroid ? ANDROID : isIOS ? IOS : '';
   if (to && !/[?&]kal/.test(location.search)) setTimeout(function () { location.href = to; }, 500);
 </script>
 </body>
