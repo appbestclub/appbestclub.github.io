@@ -15,6 +15,7 @@
   .qr { margin-top: 18px; } .qr svg { width: 168px; height: 168px; } .qr p, footer { color: #64748B; font-size: 14px; margin: 8px 0 0; } footer { margin-top: 22px; } footer a { color: #2457F5; }
   .club { background: #EEF3FF; border-radius: 16px; padding: 16px; margin: 0 0 14px; } .club b { display: block; font-size: 20px; line-height: 1.25; overflow-wrap: anywhere; } .club span { color: #475569; font-size: 14px; }
   a.btn.alt { background: #fff; color: #2457F5; border: 2px solid #C7D5FF; } ol { text-align: left; margin: 14px 0 0; padding-left: 22px; color: #334155; font-size: 15px; } li { margin: 6px 0; }
+  h2 { font-size: 15px; color: #475569; margin: 18px 0 4px; } .soon { font-size: 15px; }
   [hidden] { display: none !important; }
 </style>
 </head>
@@ -26,14 +27,23 @@
     <div class="club"><span data-tr="Katılacağınız kulüp" data-en="You are joining"></span><b id="club"></b></div>
     <a class="btn" id="open" href="#" data-tr="Uygulamada aç ve katıl" data-en="Open in the app and join"></a>
     <ol>
-      <li data-tr="Uygulama yoksa önce aşağıdan indirin ve hesabınızı açın." data-en="If you do not have the app, download it below and create your account."></li>
+      <li data-tr="Uygulama yoksa önce aşağıdan kurun ve hesabınızı açın." data-en="If you do not have the app, download it below and create your account."></li>
       <li data-tr="Sonra karekodu yeniden okutun ya da bu sayfaya dönüp üstteki düğmeye dokunun." data-en="Then scan the QR code again, or come back to this page and tap the button above."></li>
       <li data-tr="Çocuğunuzu ya da kendinizi ekleyin; antrenör onaylayınca her şey açılır." data-en="Add your child or yourself; everything opens once the coach approves."></li>
     </ol>
   </div>
-  <a class="btn" id="android" href="https://play.google.com/store/apps/details?id=com.bestspor.bestclub" data-tr="Google Play’den indir (Android)" data-en="Get it on Google Play (Android)"></a>
-  <a class="btn" id="ios" href="#" data-tr="App Store’dan indir (iPhone)" data-en="Download on the App Store (iPhone)" hidden></a>
-  <p class="soon" id="soon" data-tr="iPhone sürümü hazırlanıyor." data-en="The iPhone version is on its way."></p>
+  <section id="ios" hidden>
+    <h2>iPhone</h2>
+    <a class="btn" id="tf" href="https://apps.apple.com/app/testflight/id899247664" data-tr="1. TestFlight’ı indir" data-en="1. Get TestFlight"></a>
+    <a class="btn" id="iosapp" href="#" data-tr="2. BestClub’ı kur" data-en="2. Install BestClub"></a>
+    <p class="soon" id="iosnot" data-tr="TestFlight, Apple’ın ücretsiz deneme uygulamasıdır. 2. düğmede Kabul Et’e, sonra Yükle’ye dokunun. iOS 16.4 ve üstü gerekir." data-en="TestFlight is Apple’s free app for trying test versions. At step 2, tap Accept and then Install. Requires iOS 16.4 or later."></p>
+  </section>
+  <section id="droid">
+    <h2>Android</h2>
+    <a class="btn" id="katil" href="#" data-tr="1. Denemeye katıl" data-en="1. Join the test" hidden></a>
+    <a class="btn" id="android" href="https://play.google.com/store/apps/details?id=com.bestspor.bestclub" data-tr="Google Play’den indir" data-en="Get it on Google Play"></a>
+    <p class="soon" id="andnot" data-tr="Sayfa açılmazsa Google Play’de kullandığınız Gmail adresini antrenörünüze yazın, sizi listeye eklesin." data-en="If the page does not open, send your coach the Gmail address you use on Google Play to be added to the list." hidden></p>
+  </section>
   <div class="qr" id="qr" hidden>
     <svg viewBox="-2 -2 33 33" role="img" aria-label="QR"><path d="M0 0h1v1h-1zM1 0h1v1h-1zM2 0h1v1h-1zM3 0h1v1h-1zM4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM8 0h1v1h-1zM9 0h1v1h-1zM10 0h1v1h-1zM11 0h1v1h-1zM12 0h1v1h-1zM13 0h1v1h-1zM16 0h1v1h-1zM19 0h1v1h-1zM20 0h1v1h-1zM22 0h1v1h-1zM23 0h1v1h-1zM24 0h1v1h-1zM25 0h1v1h-1zM26 0h1v1h-1zM27 0h1v1h-1zM28 0h1v1h-1zM0 1h1v1h-1zM6 1h1v1h-1zM8 1h1v1h-1zM9 1h1v1h-1zM11 1h1v1h-1zM12 1h1v1h-1zM14 1h1v1h-1zM17 1h1v1h-1zM18 1h1v1h-1zM22 1h1v1h-1zM28 1h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM6 2h1v1h-1zM9 2h1v1h-1zM11 2h1v1h-1zM12 2h1v1h-1zM13 2h1v1h-1zM15 2h1v1h-1zM19 2h1v1h-1zM22 2h1v1h-1zM24 2h1v1h-1zM25 2h1v1h-1zM26 2h1v1h-1zM28 2h1v1h-1zM0 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM6 3h1v1h-1zM8 3h1v1h-1zM9 3h1v1h-1zM10 3h1v1h-1zM13 3h1v1h-1zM14 3h1v1h-1zM17 3h1v1h-1zM19 3h1v1h-1zM22 3h1v1h-1zM24 3h1v1h-1zM25 3h1v1h-1zM26 3h1v1h-1zM28 3h1v1h-1zM0 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM9 4h1v1h-1zM10 4h1v1h-1zM11 4h1v1h-1zM15 4h1v1h-1zM19 4h1v1h-1zM22 4h1v1h-1zM24 4h1v1h-1zM25 4h1v1h-1zM26 4h1v1h-1zM28 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM9 5h1v1h-1zM10 5h1v1h-1zM13 5h1v1h-1zM14 5h1v1h-1zM16 5h1v1h-1zM19 5h1v1h-1zM20 5h1v1h-1zM22 5h1v1h-1zM28 5h1v1h-1zM0 6h1v1h-1zM1 6h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM23 6h1v1h-1zM24 6h1v1h-1zM25 6h1v1h-1zM26 6h1v1h-1zM27 6h1v1h-1zM28 6h1v1h-1zM8 7h1v1h-1zM9 7h1v1h-1zM14 7h1v1h-1zM15 7h1v1h-1zM17 7h1v1h-1zM19 7h1v1h-1zM0 8h1v1h-1zM2 8h1v1h-1zM3 8h1v1h-1zM5 8h1v1h-1zM6 8h1v1h-1zM7 8h1v1h-1zM9 8h1v1h-1zM10 8h1v1h-1zM11 8h1v1h-1zM14 8h1v1h-1zM17 8h1v1h-1zM18 8h1v1h-1zM19 8h1v1h-1zM22 8h1v1h-1zM25 8h1v1h-1zM27 8h1v1h-1zM28 8h1v1h-1zM0 9h1v1h-1zM3 9h1v1h-1zM4 9h1v1h-1zM5 9h1v1h-1zM7 9h1v1h-1zM9 9h1v1h-1zM10 9h1v1h-1zM13 9h1v1h-1zM16 9h1v1h-1zM19 9h1v1h-1zM20 9h1v1h-1zM21 9h1v1h-1zM22 9h1v1h-1zM23 9h1v1h-1zM24 9h1v1h-1zM28 9h1v1h-1zM2 10h1v1h-1zM6 10h1v1h-1zM8 10h1v1h-1zM9 10h1v1h-1zM12 10h1v1h-1zM16 10h1v1h-1zM17 10h1v1h-1zM18 10h1v1h-1zM20 10h1v1h-1zM21 10h1v1h-1zM23 10h1v1h-1zM24 10h1v1h-1zM26 10h1v1h-1zM27 10h1v1h-1zM0 11h1v1h-1zM1 11h1v1h-1zM3 11h1v1h-1zM4 11h1v1h-1zM5 11h1v1h-1zM7 11h1v1h-1zM8 11h1v1h-1zM12 11h1v1h-1zM13 11h1v1h-1zM14 11h1v1h-1zM16 11h1v1h-1zM18 11h1v1h-1zM20 11h1v1h-1zM21 11h1v1h-1zM22 11h1v1h-1zM28 11h1v1h-1zM3 12h1v1h-1zM5 12h1v1h-1zM6 12h1v1h-1zM7 12h1v1h-1zM8 12h1v1h-1zM9 12h1v1h-1zM10 12h1v1h-1zM12 12h1v1h-1zM13 12h1v1h-1zM14 12h1v1h-1zM17 12h1v1h-1zM19 12h1v1h-1zM25 12h1v1h-1zM26 12h1v1h-1zM0 13h1v1h-1zM1 13h1v1h-1zM4 13h1v1h-1zM7 13h1v1h-1zM8 13h1v1h-1zM9 13h1v1h-1zM10 13h1v1h-1zM11 13h1v1h-1zM12 13h1v1h-1zM13 13h1v1h-1zM14 13h1v1h-1zM15 13h1v1h-1zM16 13h1v1h-1zM17 13h1v1h-1zM19 13h1v1h-1zM20 13h1v1h-1zM21 13h1v1h-1zM22 13h1v1h-1zM26 13h1v1h-1zM27 13h1v1h-1zM28 13h1v1h-1zM0 14h1v1h-1zM3 14h1v1h-1zM4 14h1v1h-1zM5 14h1v1h-1zM6 14h1v1h-1zM8 14h1v1h-1zM10 14h1v1h-1zM13 14h1v1h-1zM14 14h1v1h-1zM16 14h1v1h-1zM17 14h1v1h-1zM19 14h1v1h-1zM22 14h1v1h-1zM26 14h1v1h-1zM27 14h1v1h-1zM28 14h1v1h-1zM5 15h1v1h-1zM7 15h1v1h-1zM11 15h1v1h-1zM15 15h1v1h-1zM16 15h1v1h-1zM18 15h1v1h-1zM19 15h1v1h-1zM22 15h1v1h-1zM24 15h1v1h-1zM27 15h1v1h-1zM0 16h1v1h-1zM1 16h1v1h-1zM4 16h1v1h-1zM6 16h1v1h-1zM10 16h1v1h-1zM14 16h1v1h-1zM20 16h1v1h-1zM21 16h1v1h-1zM24 16h1v1h-1zM25 16h1v1h-1zM27 16h1v1h-1zM11 17h1v1h-1zM12 17h1v1h-1zM15 17h1v1h-1zM17 17h1v1h-1zM20 17h1v1h-1zM21 17h1v1h-1zM23 17h1v1h-1zM25 17h1v1h-1zM26 17h1v1h-1zM27 17h1v1h-1zM0 18h1v1h-1zM2 18h1v1h-1zM6 18h1v1h-1zM8 18h1v1h-1zM10 18h1v1h-1zM12 18h1v1h-1zM13 18h1v1h-1zM14 18h1v1h-1zM15 18h1v1h-1zM17 18h1v1h-1zM20 18h1v1h-1zM24 18h1v1h-1zM26 18h1v1h-1zM2 19h1v1h-1zM3 19h1v1h-1zM4 19h1v1h-1zM5 19h1v1h-1zM8 19h1v1h-1zM10 19h1v1h-1zM12 19h1v1h-1zM13 19h1v1h-1zM14 19h1v1h-1zM15 19h1v1h-1zM16 19h1v1h-1zM17 19h1v1h-1zM23 19h1v1h-1zM26 19h1v1h-1zM1 20h1v1h-1zM2 20h1v1h-1zM6 20h1v1h-1zM8 20h1v1h-1zM12 20h1v1h-1zM13 20h1v1h-1zM14 20h1v1h-1zM15 20h1v1h-1zM16 20h1v1h-1zM17 20h1v1h-1zM18 20h1v1h-1zM19 20h1v1h-1zM20 20h1v1h-1zM21 20h1v1h-1zM22 20h1v1h-1zM23 20h1v1h-1zM24 20h1v1h-1zM25 20h1v1h-1zM26 20h1v1h-1zM8 21h1v1h-1zM9 21h1v1h-1zM11 21h1v1h-1zM12 21h1v1h-1zM16 21h1v1h-1zM17 21h1v1h-1zM18 21h1v1h-1zM19 21h1v1h-1zM20 21h1v1h-1zM24 21h1v1h-1zM25 21h1v1h-1zM26 21h1v1h-1zM27 21h1v1h-1zM28 21h1v1h-1zM0 22h1v1h-1zM1 22h1v1h-1zM2 22h1v1h-1zM3 22h1v1h-1zM4 22h1v1h-1zM5 22h1v1h-1zM6 22h1v1h-1zM8 22h1v1h-1zM9 22h1v1h-1zM10 22h1v1h-1zM11 22h1v1h-1zM12 22h1v1h-1zM14 22h1v1h-1zM16 22h1v1h-1zM17 22h1v1h-1zM19 22h1v1h-1zM20 22h1v1h-1zM22 22h1v1h-1zM24 22h1v1h-1zM25 22h1v1h-1zM27 22h1v1h-1zM0 23h1v1h-1zM6 23h1v1h-1zM8 23h1v1h-1zM12 23h1v1h-1zM13 23h1v1h-1zM14 23h1v1h-1zM16 23h1v1h-1zM18 23h1v1h-1zM20 23h1v1h-1zM24 23h1v1h-1zM25 23h1v1h-1zM28 23h1v1h-1zM0 24h1v1h-1zM2 24h1v1h-1zM3 24h1v1h-1zM4 24h1v1h-1zM6 24h1v1h-1zM9 24h1v1h-1zM10 24h1v1h-1zM17 24h1v1h-1zM20 24h1v1h-1zM21 24h1v1h-1zM22 24h1v1h-1zM23 24h1v1h-1zM24 24h1v1h-1zM26 24h1v1h-1zM27 24h1v1h-1zM28 24h1v1h-1zM0 25h1v1h-1zM2 25h1v1h-1zM3 25h1v1h-1zM4 25h1v1h-1zM6 25h1v1h-1zM8 25h1v1h-1zM9 25h1v1h-1zM10 25h1v1h-1zM13 25h1v1h-1zM15 25h1v1h-1zM16 25h1v1h-1zM20 25h1v1h-1zM21 25h1v1h-1zM24 25h1v1h-1zM25 25h1v1h-1zM28 25h1v1h-1zM0 26h1v1h-1zM2 26h1v1h-1zM3 26h1v1h-1zM4 26h1v1h-1zM6 26h1v1h-1zM8 26h1v1h-1zM11 26h1v1h-1zM12 26h1v1h-1zM17 26h1v1h-1zM18 26h1v1h-1zM20 26h1v1h-1zM23 26h1v1h-1zM26 26h1v1h-1zM28 26h1v1h-1zM0 27h1v1h-1zM6 27h1v1h-1zM9 27h1v1h-1zM10 27h1v1h-1zM12 27h1v1h-1zM13 27h1v1h-1zM14 27h1v1h-1zM16 27h1v1h-1zM20 27h1v1h-1zM21 27h1v1h-1zM23 27h1v1h-1zM24 27h1v1h-1zM25 27h1v1h-1zM27 27h1v1h-1zM0 28h1v1h-1zM1 28h1v1h-1zM2 28h1v1h-1zM3 28h1v1h-1zM4 28h1v1h-1zM5 28h1v1h-1zM6 28h1v1h-1zM8 28h1v1h-1zM10 28h1v1h-1zM12 28h1v1h-1zM14 28h1v1h-1zM15 28h1v1h-1zM19 28h1v1h-1zM20 28h1v1h-1zM21 28h1v1h-1zM22 28h1v1h-1zM23 28h1v1h-1zM27 28h1v1h-1z" fill="#0F172A" /></svg>
     <p data-tr="Telefonunuzun kamerasıyla okutun" data-en="Scan with your phone camera"></p>
@@ -41,14 +51,17 @@
   <footer><a href="sss.html" id="faq" data-tr="Sıkça sorulan sorular" data-en="Frequently asked questions"></a></footer>
 </main>
 <script>
-  var ANDROID = "https://play.google.com/store/apps/details?id=com.bestspor.bestclub", IOS = "";
+  // DENEME: uygulama mağazalarda herkese açılınca false yapılır, IOS yerine App Store adresi yazılır. O zaman telefon doğrudan mağazaya gider.
+  var DENEME = true, ANDROID = "https://play.google.com/store/apps/details?id=com.bestspor.bestclub", KATIL = "https://play.google.com/apps/testing/com.bestspor.bestclub", IOS = "https://testflight.apple.com/join/1aHcsAzT";
   var ua = navigator.userAgent || '', tr = /^tr/i.test(navigator.language || 'tr');
   var isIOS = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1), isAndroid = /Android/.test(ua);
   document.documentElement.lang = tr ? 'tr' : 'en';
   document.title = tr ? 'BestClub’ı indir' : 'Get BestClub';
   [].forEach.call(document.querySelectorAll('[data-tr]'), function (e) { e.textContent = e.getAttribute(tr ? 'data-tr' : 'data-en'); });
   function show(id, on) { document.getElementById(id).hidden = !on; }
-  show('android', !isIOS); show('ios', !!IOS && !isAndroid); show('soon', !IOS && !isAndroid); show('qr', !isIOS && !isAndroid);
+  show('droid', !isIOS); show('ios', !isAndroid); show('qr', !isIOS && !isAndroid); show('tf', DENEME); show('iosnot', DENEME); show('katil', DENEME); show('andnot', DENEME);
+  document.getElementById('iosapp').href = IOS; document.getElementById('katil').href = KATIL;
+  if (DENEME) document.getElementById('android').textContent = tr ? '2. Google Play’den indir' : '2. Get it on Google Play'; else document.getElementById('iosapp').textContent = tr ? 'App Store’dan indir' : 'Download on the App Store';
   if (!tr) document.getElementById('faq').href = 'faq.html';
   // Kulübe katılma karekodu: indir.html?k=<kulüp>&n=<ad>. Kimlik yalnızca harf, rakam, - ve _ içerebilir; ad yalnızca yazı olarak gösterilir.
   var q = new URLSearchParams(location.search), club = q.get('k') || '', name = (q.get('n') || '').slice(0, 60);
@@ -58,10 +71,10 @@
     document.getElementById('club').textContent = name || 'BestClub';
     document.getElementById('open').href = isAndroid ? 'intent://join?k=' + club + '#Intent;scheme=bestclub;package=com.bestspor.bestclub;S.browser_fallback_url=' + encodeURIComponent(ANDROID) + ';end' : 'bestclub://join?k=' + club;
     if (!isAndroid && !isIOS) document.getElementById('open').hidden = true;
-    document.getElementById('android').className = document.getElementById('ios').className = 'btn alt';
+    ['android', 'iosapp', 'tf', 'katil'].forEach(function (i) { document.getElementById(i).className = 'btn alt'; });
     document.getElementById('qr').hidden = true;
   }
-  var to = joining ? '' : isAndroid ? ANDROID : isIOS ? IOS : '';
+  var to = joining || DENEME ? '' : isAndroid ? ANDROID : isIOS ? IOS : '';
   if (to && !/[?&]kal/.test(location.search)) setTimeout(function () { location.href = to; }, 500);
 </script>
 </body>
